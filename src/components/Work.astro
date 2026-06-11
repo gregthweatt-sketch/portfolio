@@ -1,0 +1,181 @@
+---
+const tagClass: Record<string, string> = {
+  'Prof. Development & Training': 'tag-training',
+  'Documentation':                'tag-documentation',
+  'Video':                        'tag-video',
+  'Instructional Design':         'tag-instructional',
+  'AI & Website Design':          'tag-webdev',
+  'Creative':                     'tag-creative',
+};
+
+const projects = [
+  {
+    emoji: '📊',
+    tags: ['Prof. Development & Training', 'Documentation'],
+    title: 'I-Trac Reports User Manual',
+    desc: 'Developed a comprehensive user manual for the Worksystems Inc. I-Trac® Power BI reporting platform. Written in Microsoft Word to support frontline workforce program staff. Shared with expressed permission from Worksystems Inc.',
+    linkHref: 'https://drive.google.com/file/d/19ROBJ-U17zyn70O3lFNO1GSGSzQck0yI/view?usp=sharing',
+    linkLabel: 'View document',
+  },
+  {
+    emoji: '🎬',
+    tags: ['Video', 'Prof. Development & Training'],
+    title: 'I-Trac Video: Sensitive Information',
+    desc: 'A 1-minute, 12-second how-to video from an 11-part series supporting the I-Trac Power BI platform. Produced with Camtasia Pro and Audiate. Shared with expressed permission from Worksystems Inc.',
+    linkHref: 'https://youtu.be/SshIlHQ-IX4?si=WDXb95nj-q9R3GeZ',
+    linkLabel: 'Watch video',
+  },
+  {
+    emoji: '🎬',
+    tags: ['Video', 'Prof. Development & Training'],
+    title: 'I-Trac Video: Filtering',
+    desc: 'A 3-minute, 52-second how-to video from the I-Trac series, covering data filtering workflows in the Power BI reporting tool. Produced with Camtasia Pro and Audiate. Shared with expressed permission from Worksystems Inc.',
+    linkHref: 'https://youtu.be/UTHDPfbfTx8?si=YDvnwd2_L_oONsU6',
+    linkLabel: 'Watch video',
+  },
+  {
+    emoji: '🫀',
+    tags: ['Video', 'Instructional Design'],
+    title: 'Cardiovascular System — Part 1',
+    desc: 'A 5-minute, 18-second instructional video for an Advanced EMT course. A slide presentation converted to video using PowerPoint, Camtasia Audiate (TTS narration), and Gemini AI image generation.',
+    linkHref: 'https://youtu.be/Eqfk74D2vz0',
+    linkLabel: 'Watch video',
+  },
+  {
+    emoji: '🌐',
+    tags: ['AI & Website Design'],
+    title: 'Rogue Careers Website',
+    desc: "Assisted in the 2021 roll-out and ongoing development (through 2025) of the Rogue Workforce Partnership's career development website for youth and adults in Southern Oregon.",
+    linkHref: 'https://roguecareers.org/',
+    linkLabel: 'Visit site',
+  },
+  {
+    emoji: '✏️',
+    tags: ['Creative', 'AI & Website Design'],
+    title: 'Greg Thweatt Personal Website',
+    desc: 'A personal website showcasing creations, interests, and projects. Built and maintained on the WordPress platform since 2010 — a long-running creative and professional web presence.',
+    linkHref: 'https://gregthweatt.com/',
+    linkLabel: 'Visit site',
+  },
+];
+---
+
+<section id="work" style="background: var(--paper-dark);">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Selected Projects</p>
+      <h2 class="section-title">Work Samples</h2>
+    </div>
+
+    <div class="filter-bar" id="filterBar"></div>
+
+    <div class="cards-grid" id="cardsGrid">
+      {projects.map((p) => (
+        <div class="card" data-tags={p.tags.join(',')}>
+          <div class="card-thumb"><span>{p.emoji}</span></div>
+          <div class="card-body">
+            <div class="card-tags">
+              {p.tags.map(tag => (
+                <span class={`tag ${tagClass[tag] ?? ''}`}>{tag}</span>
+              ))}
+            </div>
+            <h3 class="card-title">{p.title}</h3>
+            <p class="card-desc">{p.desc}</p>
+            <a href={p.linkHref} class="card-link" target="_blank" rel="noopener">{p.linkLabel}</a>
+          </div>
+        </div>
+      ))}
+      <div class="no-results" id="noResults">No samples match that filter. Try another tag or clear the filter.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const filterBar = document.getElementById('filterBar')!;
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#cardsGrid .card'));
+  const noResults = document.getElementById('noResults')!;
+  let activeTag: string | null = null;
+
+  const tagOrder: string[] = [];
+  const tagCounts: Record<string, number> = {};
+  cards.forEach(card => {
+    card.dataset.tags!.split(',').map(t => t.trim()).forEach(tag => {
+      if (!tagCounts[tag]) { tagCounts[tag] = 0; tagOrder.push(tag); }
+      tagCounts[tag]++;
+    });
+  });
+
+  const tagColors: Record<string, {bg: string, color: string}> = {
+    'Prof. Development & Training': { bg: '#4ECDC4', color: '#1a1a2e' },
+    'Documentation':                { bg: '#F4D35E', color: '#1a1a2e' },
+    'Video':                { bg: '#FF6B6B', color: '#1a1a2e' },
+    'Instructional Design': { bg: '#DEC0F1', color: '#1a1a2e' },
+    'AI & Website Design':  { bg: '#9BB1FF', color: '#1a1a2e' },
+    'Creative':             { bg: '#FFE66D', color: '#1a1a2e' },
+  };
+
+  tagOrder.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.dataset.tag = tag;
+    const tc = tagColors[tag];
+    if (tc) {
+      btn.style.setProperty('--tag-bg', tc.bg);
+      btn.style.setProperty('--tag-color', tc.color);
+      btn.style.background = tc.bg;
+      btn.style.color = tc.color;
+      btn.style.borderColor = tc.bg;
+    }
+    btn.innerHTML = `${tag} <span class="filter-count">${tagCounts[tag]}</span>`;
+    btn.addEventListener('click', () => applyFilter(tag, btn));
+    filterBar.appendChild(btn);
+  });
+
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'filter-btn clear';
+  clearBtn.textContent = '✕ Clear Filter';
+  clearBtn.style.display = 'none';
+  clearBtn.addEventListener('click', clearFilter);
+  filterBar.appendChild(clearBtn);
+
+  function applyFilter(tag: string, btn: HTMLElement) {
+    if (activeTag === tag) { clearFilter(); return; }
+    activeTag = tag;
+    filterBar.querySelectorAll('.filter-btn:not(.clear)').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    clearBtn.style.display = 'inline-flex';
+    let visible = 0;
+    cards.forEach(card => {
+      const tags = card.dataset.tags!.split(',').map(t => t.trim());
+      const match = tags.includes(tag);
+      card.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    noResults.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  function clearFilter() {
+    activeTag = null;
+    filterBar.querySelectorAll('.filter-btn:not(.clear)').forEach(b => b.classList.remove('active'));
+    clearBtn.style.display = 'none';
+    cards.forEach(card => card.classList.remove('hidden'));
+    noResults.style.display = 'none';
+  }
+
+  // Scroll reveal
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target as HTMLElement;
+          const delay = (cards.indexOf(el) % 3) * 90;
+          setTimeout(() => el.classList.add('revealed'), delay);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    cards.forEach(c => io.observe(c));
+  } else {
+    cards.forEach(c => c.classList.add('revealed'));
+  }
+</script>

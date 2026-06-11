@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+  <Nav />
+  <Hero />
+  <Work />
+  <Contact />
+  <Footer />
+
+  <span id="back-top-label">Top</span>
+  <button id="back-top" aria-label="Back to top" title="Back to top">↑</button>
+</Layout>
+
+<script>
+  const backTop = document.getElementById('back-top')!;
+  const backTopLabel = document.getElementById('back-top-label')!;
+  window.addEventListener('scroll', () => {
+    const show = window.scrollY > 300;
+    backTop.classList.toggle('visible', show);
+    backTopLabel.classList.toggle('visible', show);
+  });
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
